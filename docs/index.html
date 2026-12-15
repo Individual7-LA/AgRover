@@ -168,13 +168,7 @@ ol.dk li.on{color:var(--g);font-weight:700}
 .box h3{color:var(--y)}
 
 /* story */
-.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:28px}
-.sp article{background:#4c3828;border-radius:20px;overflow:hidden}
-.sp .pic{border-radius:0;aspect-ratio:4/3}
-.sp .b{padding:20px 22px 24px}
-.sp .cost{font:800 34px Archivo,sans-serif;color:var(--y)}
 .quote{font:600 clamp(20px,2.4vw,26px)/1.3 Archivo,sans-serif;max-width:40ch;margin:34px 0 0;padding-left:20px;border-left:4px solid var(--y)}
-@media(max-width:760px){.sp{grid-template-columns:minmax(0,1fr)}}
 
 /* roadmap */
 .road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:30px;position:relative}
@@ -502,20 +496,6 @@ footer p{max-width:80ch}
  <div class="wrap">
   <h2>The story so far</h2>
   <p class="lede">I started AgRover in 2025 after seeing how hard farm work is on my father's farm in Mississippi. I built two prototypes with very little equipment or money, and I was a beginner when I started.</p>
-  <div class="sp">
-   <article>
-    <div class="pic"><img src="img/scrapproof1.webp" alt="Photo of ScrapProof 1, an RC truck chassis with a lit motor driver, an Arduino and loose wiring on a workbench" loading="lazy"><span class="tag">Photo</span></div>
-    <div class="b"><h3>ScrapProof #1</h3><div class="cost">$336.50</div><p class="mut" style="color:#e0d3bd">$136.50 for parts, the rest for a resin printer</p>
-     <p>Built right after Christmas 2025 from an RC truck, a Raspberry Pi camera and a claw I designed and printed. It learned to find a leaf, steer to it and close its claw on it, fully offline.</p>
-     <p style="margin:0">Then voltage sag destroyed the Pi and damaged the battery.</p></div>
-   </article>
-   <article>
-    <div class="pic"><img src="img/scrapproof2.webp" alt="Photo of ScrapProof 2, a black milk crate chassis with red and blue jar lid wheels, wiring and a battery" loading="lazy"><span class="tag">Photo</span></div>
-    <div class="b"><h3>ScrapProof #2</h3><div class="cost">$18</div><p class="mut" style="color:#e0d3bd">Almost all scrap and leftovers</p>
-     <p>Printer motors, six mayonnaise jar lids for wheels, the bottom of a milk crate for a chassis, and an old TV cord for wiring. It drove for a while, until the motors overloaded, because their voltage rating was unknown.</p>
-     <p style="margin:0">It also led to the plan for Concept 1: an ESP32 on the rover and the AI on a home server.</p></div>
-   </article>
-  </div>
   <p class="quote">"The problem wasn't skill or resourcefulness. Salvaged parts with unknown specs can't replace rated components, a properly fabricated body, and a real PCB."</p>
  </div>
 </section>
@@ -524,7 +504,7 @@ footer p{max-width:80ch}
  <div class="wrap">
   <h2>Roadmap</h2>
   <div class="road">
-   <div class="done"><b>Done</b><p style="margin:0">ScrapProof #1 found a leaf and grabbed it. ScrapProof #2 drove.</p></div>
+   <div class="done"><b>Done</b><p style="margin:0">Built two early prototypes. The first found a leaf and grabbed it.</p></div>
    <div class="done"><b>Done</b><p style="margin:0">Designed the new rovers and circuit boards.</p></div>
    <div class="now"><b>Now</b><p style="margin:0">Finishing the node and solar station designs, and raising money.</p></div>
    <div><b>Next</b><p style="margin:0">Build and test the first MVP and two nodes.</p></div>
