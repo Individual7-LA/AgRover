@@ -1,0 +1,28 @@
+﻿Group,Part,Qty,Total USD,Price from
+Drive,"Wheel gearmotor: 24 V brushed planetary, 150 W, 70-80 rpm loaded, ≥25 N·m cont / 50 N·m peak, encoder, IP65",4,680.00,estimate
+Drive,"Spring-applied brake: 24 V fail-safe brake, ≥30 N·m at wheel (or motor with built-in brake)",4,180.00,estimate
+Drive,Tyre + rim: 13x5.00-6 ag/lug tread on 6 in aluminium rim,4,220.00,estimate
+Drive,"Coil-over shock: ~200 mm eye-to-eye, 30 N/mm spring, adjustable preload + rebound, piggyback",4,280.00,estimate
+Drive,Motor driver (drive): Cytron MDDS30 (2 ch x 30 A),2,158.00,store listing
+Arm,J1 base slewing ring: ~230 mm 4-point-contact slewing ring bearing with gear,1,130.00,estimate
+Arm,"J1 slew gearmotor: 24 V worm gearmotor + pinion, self-locking",1,80.00,estimate
+Arm,"J2 shoulder slew drive: 3 in class enclosed worm slew drive + 24 V motor, ≥254 N·m rated, self-locking, IP65",1,480.00,estimate
+Arm,J3 elbow slew drive: same part as J2,1,480.00,estimate
+Arm,"J4 wrist actuator: Progressive Automations PA-14P 150 lb, 4 in stroke, pot feedback (priced from the 12 V version; needs the 24 V one)",1,152.99,store listing
+Arm,"J5 wrist roll: 24 V worm gearmotor ≥20 N·m, encoder or pot, sealed",1,95.00,estimate
+Arm,"Arm motor drivers: Cytron MDD10A (2 ch x 10 A): 3 for the arm, 1 for the outriggers",4,86.76,store listing
+Arm,"Bearings, bushes, pins: 17-4PH shoulder shaft d25, elbow pin d20, bronze bushes, sealed bearings, circlips",1,110.00,estimate
+Claw,"Claw gearmotor: Pololu 37D 24 V 70:1 with encoder (31 kg*cm stall, 10 kg*cm continuous)",1,50.00,estimate
+Claw,Lead screw: TR12x3 left/right-hand screw + 2 bronze nuts,1,35.00,estimate
+Claw,Finger swivel servo: DS5160 60 kg*cm IP67 (on servo header S3),1,35.00,estimate
+Claw,"Series spring + whiffletree hardware: 40 N/mm die spring, pins, bearings",1,30.00,estimate
+Claw,Grip pads: Cast urethane / printed TPU ribbed pads (7),1,25.00,estimate
+Outriggers,"Outrigger actuator: 24 V 1500 N self-locking linear actuator, ~250 mm stroke, IP65, pot feedback",2,300.00,estimate
+Power,"Battery: 8S LiFePO4 40 Ah (25.6 V, 1 kWh), BMS ≥60 A, IP67 case (priced from the Bioenno BLF-2440A)",1,739.95,store listing
+Power,Charger: 29.2 V 10 A LiFePO4 charger,1,70.00,estimate
+Power,"Contactor + tool relay: 24 V 100 A main contactor, 40 A tool relay",1,134.00,estimate
+Power,"Fusing, busbar, shunt, SB50, charge port: ATO fuse block, Anderson SB50 pair, IP67 charge port",1,85.00,estimate
+Power,"Wiring + IP67 glands + connectors: silicone wire, Deutsch DT connectors, M20 glands, conduit",1,160.00,estimate
+Electronics,"Camera, antennas, GNSS, LoRa: OV2640 camera, Wi-Fi + LoRa antennas (N-type), GNSS module + puck",1,95.00,estimate
+Electronics,"Pan/tilt servos: DS5160 IP67 x2 (headers S1, S2)",2,70.00,estimate
+Electronics,"E-STOP, beacon, lights: IP65 mushroom E-stop, 3-colour beacon, LED light bar + 2 headlights + tail lights",1,120.00,estimate

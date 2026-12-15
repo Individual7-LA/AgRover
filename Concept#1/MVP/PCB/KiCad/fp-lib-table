@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "AgRoverCheap")(type "KiCad")(uri "${KIPRJMOD}/AgRoverCheap.pretty")(options "")(descr "AgRover cheap board footprints"))
+)

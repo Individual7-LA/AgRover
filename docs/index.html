@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgRover farm robot</title>
+<meta name="description" content="AgRover is a battery-powered farm robot designed to patrol a farm, collect sticks and leaves for compost, and recharge from the sun.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Crect x='3' y='6' width='20' height='8' rx='2' fill='%23F2B233'/%3E%3Ccircle cx='8' cy='17' r='4' fill='%231F3D2B'/%3E%3Ccircle cx='19' cy='17' r='4' fill='%231F3D2B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#1F3D2B;--g2:#2a5139;--c:#F6F1E4;--c2:#ece4cf;--y:#F2B233;--s:#5B4332;--ink:#1d2a21;--mut:#5c6b60}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--c);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(38px,5.6vw,64px);font-weight:800}
+h2{font-size:clamp(30px,4vw,48px);font-weight:800;max-width:20ch}
+h3{font-size:22px;font-weight:600}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.dark{background:var(--g);color:var(--c)}
+.dark .mut{color:#c9d3c4}
+.soil{background:var(--s);color:var(--c)}
+.mut{color:var(--mut)}
+.lede{font-size:clamp(18px,2vw,21px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:600 17px "Source Sans 3",sans-serif;text-decoration:none;border:2px solid currentColor;cursor:pointer;background:transparent;color:inherit}
+.btn.pri{background:var(--y);border-color:var(--y);color:var(--g)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.tag{position:absolute;left:12px;top:12px;background:rgba(15,30,20,.8);color:var(--c);font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pic{position:relative;border-radius:18px;overflow:hidden;background:#2b3240}
+.pic img{width:100%;height:100%;object-fit:cover}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--g);color:var(--c)}
+nav .in{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px) 12px}
+nav .logo{font:800 22px Archivo,sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+nav .links{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav .links a{flex:none;text-decoration:none;font-weight:600;font-size:16px;opacity:.85;padding:6px 0}
+nav .links a:hover{opacity:1;color:var(--y)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px;flex:none}
+#track{position:relative;height:4px;background:#173022}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--y)}
+#mini{position:absolute;top:-13px;left:0;width:30px;height:18px;transform:translateX(-50%)}
+@media(max-width:760px){nav .links{display:none}}
+
+/* hero */
+#top{background:radial-gradient(circle at 78% 30%,#3d6a4b 0,var(--g) 55%);color:var(--c);padding-top:clamp(36px,5vw,72px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .pic{aspect-ratio:16/10;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 22px}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:#c9d3c4}
+.hero .facts b{color:var(--y)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1}}
+
+/* problem */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--c2);border-radius:18px;overflow:hidden;margin:32px 0 20px}
+.stat{background:#fffaf0;padding:26px 22px}
+.stat .n{font:800 clamp(34px,4vw,50px) Archivo,sans-serif;color:var(--g);line-height:1}
+.stat .n small{font-size:.5em}
+.stat p{margin:10px 0 8px;font-size:16px}
+.stat a{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.price>div{padding:12px 10px}.price .v{font-size:20px}}
+@media(max-width:440px){.stats{grid-template-columns:minmax(0,1fr)}}
+
+/* day scene */
+#how-head{padding-bottom:28px}
+#day{position:relative;height:420vh;background:var(--g)}
+#stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden;background:#152a1d}
+#scene{flex:1;width:100%;display:block}
+.hud{position:absolute;top:84px;left:max(5vw,16px);right:max(5vw,16px);display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.hud div{background:rgba(15,30,20,.78);color:var(--c);border-radius:14px;padding:8px 14px;font-weight:600;font-size:15px}
+.hud b{font:800 22px Archivo,sans-serif;display:block;line-height:1.1}
+#cap{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:min(560px,90%);text-align:center;background:rgba(246,241,228,.94);color:var(--g);border-radius:16px;padding:14px 18px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#cap b{font-family:Archivo,sans-serif;font-size:20px;display:block}
+.steps{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px max(5vw,16px) 18px;background:var(--g);color:var(--c)}
+.steps div{border-radius:12px;padding:10px 12px;background:#26462f;font-size:15px;line-height:1.35;transition:background .3s,color .3s}
+.steps div b{display:block;font-family:Archivo,sans-serif;font-size:16px}
+.steps div.on{background:var(--y);color:var(--g)}
+@media(max-width:760px){
+ #day{height:320vh}
+ .steps{grid-template-columns:repeat(5,minmax(132px,1fr));overflow-x:auto}
+ .steps div{font-size:14px}
+ #cap{top:152px;font-size:15px}
+ .hud div{font-size:13px}.hud b{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){#day{height:auto}#stage{position:relative;height:min(100vh,760px)}}
+
+/* tables */
+.tw{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
+.dark th,.dark td{border-color:rgba(255,255,255,.15)}
+thead th{font-family:Archivo,sans-serif;font-weight:600}
+tbody th{font-weight:600;color:var(--mut)}
+.dark tbody th{color:#c9d3c4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* rovers */
+.rov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:30px 0}
+.card{background:#fffaf0;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{border-radius:0;aspect-ratio:16/10}
+.card .b{padding:20px 22px 24px}
+.card ul{margin:0;padding-left:20px}
+@media(max-width:760px){.rov{grid-template-columns:minmax(0,1fr)}}
+.spec{display:grid;gap:14px;margin:26px 0}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.row .l{font-weight:600}
+.bars{display:grid;gap:5px}
+.bar{display:flex;align-items:center;gap:10px;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:#b9c4b2;width:var(--w);transition:width 1.2s cubic-bezier(.2,.8,.2,1);flex:none}
+.bar.h i{background:var(--g)}
+.legend{display:flex;gap:18px;font-size:15px;margin-bottom:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#b9c4b2}
+.legend span.h::before{background:var(--g)}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+.price{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:2px;background:var(--c2);border-radius:18px;overflow:hidden;margin-top:14px}
+.price>div{background:#fffaf0;padding:16px 18px}
+.price .hd{font-weight:700;font-family:Archivo,sans-serif;background:var(--c)}
+.price .v{font:800 clamp(24px,3vw,34px) Archivo,sans-serif;color:var(--g)}
+.price .v small{display:block;font:400 14px "Source Sans 3",sans-serif;color:var(--mut)}
+.note{font-size:15px;color:var(--mut)}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:20px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78%,520px);margin:0;scroll-snap-align:start}
+.gal .pic{aspect-ratio:16/10}
+.gal figcaption{font-size:15px;margin-top:8px;color:var(--mut)}
+.galnav{display:flex;gap:10px;justify-content:flex-end;margin-top:-6px}
+.galnav button{width:48px;height:48px;border-radius:50%;border:2px solid var(--g);background:transparent;color:var(--g);font-size:20px;cursor:pointer}
+
+/* nodes */
+.bul{list-style:none;padding:0;margin:0 0 20px}
+.bul li{padding:8px 0 8px 30px;position:relative}
+.bul li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 0 4px rgba(242,178,51,.25)}
+.pics2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.pics2 .pic{aspect-ratio:4/3}
+#map{width:100%;display:block;border-radius:18px;cursor:crosshair;touch-action:manipulation;background:#3f6b39}
+.mapbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:14px 0 6px}
+.mapbar label{font-weight:600}
+input[type=range]{accent-color:var(--y);width:200px;height:44px}
+.mapbar button{min-height:44px}
+#mapmsg{font-weight:600;color:var(--y);min-height:1.6em}
+
+/* solar */
+#dock{width:100%;display:block;border-radius:18px;background:linear-gradient(#bfe0ee,#f3e7c4 70%)}
+.vers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.ver{background:#fffaf0;border-radius:16px;padding:18px;border-top:6px solid var(--y)}
+.ver p{font-size:16px;margin:0 0 6px}
+.ver small{color:var(--mut);font-size:15px}
+@media(max-width:900px){.vers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.vers{grid-template-columns:minmax(0,1fr)}}
+.pics3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.pics3 figure{margin:0}
+.pics3 .pic{aspect-ratio:16/10}
+.pics3 figcaption{font-size:15px;margin-top:8px;color:var(--mut)}
+@media(max-width:760px){.pics3{grid-template-columns:minmax(0,1fr)}}
+.energy .bar i{height:22px;border-radius:6px}
+.energy .bar{font-weight:600}
+ol.dk{padding-left:22px;margin:0 0 16px}
+ol.dk li{padding:4px 0;transition:color .3s}
+ol.dk li.on{color:var(--g);font-weight:700}
+.box{background:var(--g);color:var(--c);border-radius:18px;padding:22px 24px}
+.box h3{color:var(--y)}
+
+/* story */
+.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.sp article{background:#4c3828;border-radius:20px;overflow:hidden}
+.sp .pic{border-radius:0;aspect-ratio:4/3}
+.sp .b{padding:20px 22px 24px}
+.sp .cost{font:800 34px Archivo,sans-serif;color:var(--y)}
+.quote{font:600 clamp(20px,2.4vw,26px)/1.3 Archivo,sans-serif;max-width:40ch;margin:34px 0 0;padding-left:20px;border-left:4px solid var(--y)}
+@media(max-width:760px){.sp{grid-template-columns:minmax(0,1fr)}}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:30px;position:relative}
+.road div{background:#fffaf0;border-radius:16px;padding:18px}
+.road b{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;margin-bottom:8px;background:var(--c2)}
+.road .done b{background:var(--g);color:var(--c)}
+.road .now{outline:3px solid var(--y)}
+.road .now b{background:var(--y);color:var(--g)}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr)}}
+
+/* faq */
+details{border-bottom:1px solid rgba(0,0,0,.12)}
+summary{cursor:pointer;font:600 19px Archivo,sans-serif;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px}
+summary::after{content:"+";font-size:26px;line-height:.8;color:var(--s)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px}
+
+/* fund */
+.fund{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.big{font:800 clamp(44px,6vw,72px) Archivo,sans-serif;color:var(--y);line-height:1}
+.mail{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.mail code{font:600 18px "Source Sans 3",sans-serif;background:#26462f;padding:10px 14px;border-radius:12px;overflow-wrap:anywhere}
+@media(max-width:860px){.fund{grid-template-columns:minmax(0,1fr)}}
+footer{background:#142a1c;color:#c9d3c4;font-size:15px}
+footer p{max-width:80ch}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections">
+ <div class="in">
+  <a class="logo" href="#top"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="3" y="6" width="20" height="8" rx="2" fill="#F2B233"/><circle cx="8" cy="17" r="4" fill="#F6F1E4"/><circle cx="19" cy="17" r="4" fill="#F6F1E4"/><path d="M20 6 L25 1 L29 4" stroke="#F2B233" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>AgRover</a>
+  <div class="links">
+   <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#rovers">Rovers</a><a href="#nodes">Nodes</a><a href="#solar">Solar</a><a href="#story">Story</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a>
+  </div>
+  <a class="btn pri" href="#fund">Support</a>
+ </div>
+ <div id="track"><div id="fill"></div>
+  <svg id="mini" viewBox="0 0 30 18" aria-hidden="true"><rect x="2" y="4" width="20" height="7" rx="2" fill="#F2B233"/><circle cx="7" cy="14" r="3.5" fill="#F6F1E4"/><circle cx="17" cy="14" r="3.5" fill="#F6F1E4"/><path d="M19 4 L24 0 L28 3" stroke="#F2B233" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+ </div>
+</nav>
+
+<header id="top" class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>A farm robot built to save farmers money.</h1>
+   <p class="lede">AgRover is designed to patrol the farm, collect sticks and leaves for compost, and run on a battery instead of diesel.</p>
+   <div class="acts"><a class="btn pri" href="#how">See how it works</a><a class="btn" href="#fund">Support the project</a></div>
+   <div class="facts"><span><b>2</b> prototypes built</span><span><b>4</b> rovers designed, not built yet</span><span>Made in Mississippi</span></div>
+  </div>
+  <div class="pic"><img src="img/hero.webp" alt="3D render of the green Heavy-Duty AgRover holding a yellow post with its claw, outriggers down" width="1600" height="978"><span class="tag">Render</span></div>
+ </div>
+</header>
+
+<section id="problem" class="band">
+ <div class="wrap">
+  <h2>Farming is getting more expensive, and there are fewer people to do it.</h2>
+  <div class="stats">
+   <div class="stat"><div class="n">$<span class="cnt" data-to="497.9" data-d="1">497.9</span><small> billion</small></div><p>Forecast U.S. farm expenses for 2026, a record</p><a href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/02/net-farm-income-projected-fall-15">Source: DTN</a></div>
+   <div class="stat"><div class="n"><span class="cnt" data-to="15000">15,000</span></div><p>U.S. farms lost in 2025</p><a href="https://www.dtnpf.com/agriculture/web/ag/news/article/2026/02/17/us-agriculture-loses-15-000-farms">Source: DTN</a></div>
+   <div class="stat"><div class="n"><span class="cnt" data-to="58">58</span></div><p>Average age of a U.S. farmer</p><a href="https://www.nass.usda.gov/Publications/Highlights/2024/Census22_HL_FarmProducers_FINAL.pdf">Source: USDA Census of Agriculture</a></div>
+   <div class="stat"><div class="n"><span class="cnt" data-to="46">46</span>%</div><p>Rise in Chapter 12 farm bankruptcies in 2025</p><a href="https://www.farms.com/ag-industry-news/rising-chapter-12-farm-bankruptcies-across-u-s-563.aspx">Source: Farms.com</a></div>
+  </div>
+  <p class="lede">Fertilizer and fuel led the rise in 2026, up 16.3% and 37.5% (<a href="https://www.rfdtv.com/higher-costs-push-farm-income-lower-despite-gains">RFD-TV</a>). AgRover goes after both: compost from farm debris means buying less fertilizer, and a battery means no diesel.</p>
+ </div>
+</section>
+
+<section id="how" class="dark">
+ <div id="how-head" class="band" style="padding-bottom:28px">
+  <div class="wrap">
+   <h2>How it works: a day on the farm</h2>
+   <p class="mut lede">Scroll to watch the planned system work through one day, from sunrise to night.</p>
+  </div>
+ </div>
+ <div id="day">
+  <div id="stage">
+   <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated illustration of AgRover's day: patrolling, sending pictures through fence-post nodes to the house, picking up a stick, charging under a solar roof, and the nodes blinking at night">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0" stop-color="#8fc3e0"/><stop id="sk2" offset="1" stop-color="#d6ecf2"/></linearGradient>
+     <linearGradient id="pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4f86"/><stop offset="1" stop-color="#16294d"/></linearGradient>
+     <radialGradient id="glow"><stop offset="0" stop-color="#F2B233" stop-opacity=".9"/><stop offset="1" stop-color="#F2B233" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect y="-700" width="1600" height="1600" fill="url(#sky)"/>
+    <g id="stars" opacity="0" fill="#fff"></g>
+    <g id="sun"><circle r="90" fill="url(#glow)"/><circle r="46" fill="#F2B233"/></g>
+    <g id="moon" opacity="0"><circle r="34" fill="#f4efe0"/><circle cx="14" cy="-8" r="30" fill="#0e1a2b"/></g>
+    <path d="M0 560 Q200 470 420 530 T860 510 T1300 520 T1600 500 V900 H0Z" fill="#8fae7e" opacity=".7"/>
+    <path d="M0 600 Q260 540 520 590 T1100 575 T1600 580 V900 H0Z" fill="#5e8a4c"/>
+    <rect y="636" width="1600" height="264" fill="#4a6f39"/>
+    <g stroke="#3e5f30" stroke-width="5" opacity=".7"><path d="M0 700 H1600"/><path d="M0 760 H1600"/><path d="M0 830 H1600"/></g>
+    <rect y="636" width="1600" height="10" fill="#5B4332" opacity=".55"/>
+    <!-- fence and nodes -->
+    <g id="posts"></g>
+    <!-- house -->
+    <g transform="translate(1390 640)">
+     <rect x="0" y="-150" width="190" height="150" fill="#F6F1E4"/>
+     <rect x="0" y="-150" width="190" height="150" fill="#5B4332" opacity=".08"/>
+     <path d="M-18 -146 L95 -232 L208 -146Z" fill="#8a3b2a"/>
+     <path d="M95 -232 L208 -146 L190 -146 L95 -218Z" fill="#6d2e21"/>
+     <rect x="24" y="-112" width="54" height="44" fill="#2b3a4a"/>
+     <rect id="win" x="24" y="-112" width="54" height="44" fill="#F2B233" opacity="0"/>
+     <rect x="112" y="-90" width="46" height="90" fill="#5B4332"/>
+     <g id="screen" opacity="0"><rect x="34" y="-104" width="34" height="22" rx="2" fill="#a8e0ff"/></g>
+    </g>
+    <!-- solar station -->
+    <g transform="translate(260 640)">
+     <rect x="-120" y="-6" width="240" height="6" fill="#8b8f8a"/>
+     <rect x="-120" y="-18" width="8" height="18" fill="#9aa09a"/><rect x="112" y="-18" width="8" height="18" fill="#9aa09a"/>
+     <rect x="-104" y="-232" width="10" height="232" fill="#c7c9c3"/><rect x="94" y="-210" width="10" height="210" fill="#c7c9c3"/>
+     <rect x="-101" y="-232" width="4" height="232" fill="#fff" opacity=".4"/>
+     <path d="M-130 -232 L130 -206 L130 -194 L-130 -220Z" fill="#9aa09a"/>
+     <path d="M-130 -246 L130 -220 L130 -206 L-130 -232Z" fill="url(#pv)"/>
+     <path d="M-65 -239.5 L-65 -225.5 M0 -233 L0 -219 M65 -226.5 L65 -212.5" stroke="#6d8fc7" stroke-width="2"/>
+     <rect x="-122" y="-70" width="22" height="34" rx="3" fill="#5B4332"/>
+     <rect id="contact" x="-100" y="-56" width="10" height="10" fill="#c9a227"/>
+     <path id="wire" d="M-99 -222 V-54" stroke="#F2B233" stroke-width="4" fill="none" stroke-dasharray="170" stroke-dashoffset="170"/>
+    </g>
+    <!-- compost pile -->
+    <path d="M500 640 Q560 590 625 640Z" fill="#5B4332"/>
+    <path d="M520 628 L600 612 M530 622 L585 632" stroke="#7a5a3f" stroke-width="5" stroke-linecap="round"/>
+    <!-- world stick -->
+    <g id="stick"><rect x="-3" y="-38" width="7" height="76" rx="3" fill="#8a6239"/><path d="M0 -14 L-14 -26" stroke="#8a6239" stroke-width="5" stroke-linecap="round"/></g>
+    <!-- rover -->
+    <g id="rover">
+     <ellipse cx="0" cy="2" rx="100" ry="8" fill="#000" opacity=".18"/>
+     <rect x="-84" y="-92" width="168" height="52" rx="8" fill="#c9ccc8"/>
+     <rect x="-84" y="-92" width="168" height="10" rx="5" fill="#e6e8e4"/>
+     <rect x="-90" y="-60" width="8" height="18" rx="2" fill="#c9a227"/>
+     <rect x="-72" y="-124" width="64" height="32" rx="4" fill="#3b56a6"/>
+     <rect x="-72" y="-124" width="64" height="8" rx="3" fill="#5a75c4"/>
+     <rect x="-2" y="-118" width="28" height="26" rx="3" fill="#ece9e1"/>
+     <path d="M-20 -124 V-168" stroke="#333" stroke-width="5"/>
+     <rect x="-32" y="-182" width="26" height="16" rx="3" fill="#222"/><circle cx="-8" cy="-174" r="5" fill="#7fd3ff"/>
+     <circle id="flash" cx="-8" cy="-174" r="6" fill="#fff" opacity="0"/>
+     <g id="wl" transform="translate(-52 -30)"><circle r="30" fill="#1d1d1d"/><circle r="17" fill="#d8d8d2"/><path d="M0 -17 V17 M-17 0 H17" stroke="#9a9a94" stroke-width="4"/></g>
+     <g id="wr" transform="translate(52 -30)"><circle r="30" fill="#1d1d1d"/><circle r="17" fill="#d8d8d2"/><path d="M0 -17 V17 M-17 0 H17" stroke="#9a9a94" stroke-width="4"/></g>
+     <circle cx="40" cy="-94" r="13" fill="#9ba09b"/>
+     <g id="a1" transform="translate(40 -96) rotate(-55)">
+      <rect x="-6" y="-7" width="102" height="14" rx="6" fill="#d7d9d4"/><rect x="-6" y="-7" width="102" height="4" rx="2" fill="#fff" opacity=".5"/>
+      <g id="a2" transform="translate(90 0) rotate(110)">
+       <circle r="9" fill="#9ba09b"/>
+       <rect x="0" y="-5" width="84" height="10" rx="4" fill="#d7d9d4"/>
+       <g id="claw" transform="translate(80 0)">
+        <rect x="-4" y="-9" width="12" height="18" rx="3" fill="#c9a227"/>
+        <path id="f1" d="M6 -6 L24 -16 L36 -8" stroke="#e0b43a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="f2" d="M6 6 L24 16 L36 8" stroke="#e0b43a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+       </g>
+      </g>
+     </g>
+     <g id="chg" opacity="0" transform="translate(-30 -210)"><rect x="-26" y="-12" width="52" height="24" rx="5" fill="#fff" stroke="#1F3D2B" stroke-width="3"/><rect x="26" y="-5" width="5" height="10" fill="#1F3D2B"/><rect id="chgf" x="-22" y="-8" width="0" height="16" rx="3" fill="#2f9e44"/></g>
+    </g>
+    <g id="bubble" opacity="0" transform="translate(1440 400)"><path d="M-110 -50 H110 V20 H20 L0 42 L-20 20 H-110Z" fill="#F6F1E4" stroke="#1F3D2B" stroke-width="3"/><text x="0" y="-12" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="22" fill="#1F3D2B">Next job:</text><text x="0" y="12" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="20" fill="#1F3D2B">pick up the stick</text></g>
+    <rect id="night" y="-700" width="1600" height="1600" fill="#0b1622" opacity="0" pointer-events="none"/>
+    <g id="leds"></g>
+    <circle id="hop" r="11" fill="#F2B233" opacity="0"/>
+    <circle id="hopg" r="30" fill="url(#glow)" opacity="0"/>
+    <rect id="winl" x="1414" y="528" width="54" height="44" fill="#F2B233" opacity="0"/>
+   </svg>
+   <div class="hud" aria-hidden="true"><div>Time<b id="clock">6:00 AM</b></div><div>Battery<b id="batt">90%</b></div></div>
+   <div id="cap" aria-live="polite"><b>Patrol</b>The rover drives the farm and takes pictures.</div>
+   <div class="steps" id="steps">
+    <div><b>1. Patrol</b>The rover drives the farm and takes pictures.</div>
+    <div><b>2. Pass it on</b>Small solar nodes on fence posts carry them to the house.</div>
+    <div><b>3. Think</b>A home computer runs the AI and picks the next job.</div>
+    <div><b>4. Work</b>The rover does it, like picking up a stick.</div>
+    <div><b>5. Recharge</b>It parks under a solar station and fills up.</div>
+   </div>
+  </div>
+ </div>
+ <div class="band">
+  <div class="wrap two">
+   <div>
+    <h2>Two ways to run it</h2>
+    <p class="mut">Concept 1 is open for developers to build on. Concept 2 puts the AI on the rover, so a farmer only needs their phone.</p>
+   </div>
+   <div class="tw"><table>
+    <thead><tr><th></th><th>Concept 1</th><th>Concept 2</th></tr></thead>
+    <tbody>
+     <tr><th>Where the AI runs</th><td>Home computer</td><td>On the rover</td></tr>
+     <tr><th>Needs nodes</th><td>Yes</td><td>No</td></tr>
+     <tr><th>How you use it</th><td>Home server</td><td>Phone app</td></tr>
+     <tr><th>Best for</th><td>Developers and tinkerers</td><td>Farmers</td></tr>
+    </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section id="rovers" class="band">
+ <div class="wrap">
+  <h2>The rovers</h2>
+  <p class="lede">Each concept has an affordable MVP and a Heavy-Duty version. All four are designed in Fusion 360 and KiCad. None has been built yet, so every number here is a calculated estimate.</p>
+  <div class="rov">
+   <div class="card"><div class="pic"><img src="img/mvp.webp" alt="3D render of the silver MVP rover with its arm and gold three-finger claw" loading="lazy" width="1200" height="733"><span class="tag">Render</span></div>
+    <div class="b"><h3>MVP</h3><p>A small rover built around real, rated parts. It runs on 24 V and uses a custom controller board.</p>
+     <ul><li>Watchdog that cuts motor power if the code stops</li><li>E-stop that cuts power directly</li><li>Three-finger claw on a lifting arm</li></ul></div></div>
+   <div class="card"><div class="pic"><img src="img/hd-side.webp" alt="3D render of the green Heavy-Duty rover from the side, arm raised with a post in its claw" loading="lazy" width="1200" height="733"><span class="tag">Render</span></div>
+    <div class="b"><h3>Heavy-Duty</h3><p>The long-term goal, designed for heavier daily farm work.</p>
+     <ul><li>Sealed aluminum hull</li><li>Four-wheel suspension and a 6-axis arm</li><li>Outriggers for heavy lifts</li></ul></div></div>
+  </div>
+
+  <div class="two">
+   <div>
+    <h3>How they compare</h3>
+    <div class="legend"><span>MVP</span><span class="h">Heavy-Duty</span></div>
+    <div class="spec" id="spec"></div>
+    <p class="note">~ means estimate. MVP arm lift is about 9 kg close in (40 cm) and about 4 kg at full reach (80 cm).</p>
+   </div>
+   <div>
+    <h3>Estimated cost to build one</h3>
+    <div class="price">
+     <div class="hd"></div><div class="hd">Concept 1<br><small class="mut">Home server</small></div><div class="hd">Concept 2<br><small class="mut">AI on the rover</small></div>
+     <div class="hd">MVP</div><div class="v">~$4,880</div><div class="v">~$5,590</div>
+     <div class="hd">Heavy-Duty</div><div class="v">~$15,440</div><div class="v">~$16,070</div>
+    </div>
+    <p class="note" style="margin-top:12px">Includes parts, the custom circuit board, the body and estimated import duties. Concept 2 adds an NVIDIA Jetson Orin Nano Super AI computer on board.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:40px">Renders and circuit boards</h3>
+  <p class="note">The rover, node and station pictures are 3D renders, not photos. The electronics inside are simple stand-ins that show where things go, which is why the battery is a blue block.</p>
+  <div class="gal" id="gal" tabindex="0" aria-label="Render gallery"></div>
+  <div class="galnav"><button type="button" id="gp" aria-label="Previous picture">&larr;</button><button type="button" id="gn" aria-label="Next picture">&rarr;</button></div>
+ </div>
+</section>
+
+<section id="nodes" class="band dark">
+ <div class="wrap">
+  <div class="two">
+   <div>
+    <h2>The nodes</h2>
+    <p class="lede">Most farms don't have Wi-Fi in the back field. AgRover brings its own.</p>
+    <ul class="bul">
+     <li>Waterproof box that straps to a fence post</li>
+     <li>Sleeps until it hears a radio signal, then repeats it</li>
+     <li>Wakes up fully only to pass along pictures and video</li>
+     <li>Small solar panel and replaceable AA batteries</li>
+     <li>If one misses a delivery, the rover keeps its copy and sends it again</li>
+    </ul>
+    <p class="mut">Nodes are part of Concept 1. The node box is still being designed.</p>
+   </div>
+   <div class="pics2">
+    <div class="pic"><img src="img/node.webp" alt="3D render of the node box strapped to a post with a small solar panel on top" loading="lazy" width="1000" height="611"><span class="tag">Render</span></div>
+    <div class="pic"><img src="img/node-in.webp" alt="3D render of the open node box showing the circuit board and two battery packs" loading="lazy" width="900" height="550"><span class="tag">Render</span></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:44px">Try it: build a relay</h3>
+  <p class="mut">Tap the field to place a node on a fence post, and tap a node to remove it. When the chain reaches from the rover to the house, a picture hops along it.</p>
+  <svg id="map" viewBox="0 0 800 420" role="img" aria-label="Field map where you place nodes to connect the rover to the house"></svg>
+  <div class="mapbar">
+   <label for="reach">Signal reach</label><input type="range" id="reach" min="70" max="200" value="120">
+   <button type="button" class="btn" id="clr">Clear nodes</button>
+   <span id="mapmsg" aria-live="polite"></span>
+  </div>
+  <p class="note" style="color:#c9d3c4">A simple model for illustration. Real range depends on the radio, terrain and trees, and hasn't been field tested yet.</p>
+ </div>
+</section>
+
+<section id="solar" class="band">
+ <div class="wrap">
+  <h2>Solar charging stations</h2>
+  <p class="lede">The sun fills the tank. AgRover is designed to park itself under a solar roof, charge, and go back to work.</p>
+  <div class="two" style="margin-top:26px">
+   <div>
+    <svg id="dock" viewBox="0 0 800 400" role="img" aria-label="Animation of the rover backing under a solar roof, touching the charging contacts, and its battery filling from red to green"></svg>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="replay">Replay</button><span class="note">Illustration. The station is designed but not built.</span></div>
+   </div>
+   <div>
+    <h3>How a charge would go</h3>
+    <ol class="dk" id="dk">
+     <li>The battery gets low, so the rover heads to the closest station.</li>
+     <li>Steel guides on the ground line up its wheels.</li>
+     <li>It backs up until the metal pads on its bumper press on the station's spring-loaded contacts.</li>
+     <li>The station checks that it's really a rover, then turns the power on.</li>
+     <li>The battery fills up and the rover goes back to its job.</li>
+    </ol>
+    <div class="energy">
+     <h3>About one full charge a day</h3>
+     <div class="bar h"><i style="--w:62%"></i>~570 Wh reaches the rover a day</div>
+     <div class="bar" style="margin-top:8px"><i style="--w:55.5%;background:var(--y)"></i>~510 Wh MVP battery</div>
+     <p class="note" style="margin-top:12px">From a 200 W panel on an average day, after losses. Winter would be closer to two thirds of a charge. A full charge takes ~5 hours, because the rover's battery should be charged slowly. The station's own battery is sized to hold ~2 charges for cloudy days and nights. A rough guess for the cost is $1,500 or more, mostly for the steel frame, panel and battery.</p>
+    </div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:44px">The first design</h3>
+  <p>A bolted steel frame sized for the MVP rover, with a 200 W panel on a metal roof. The contacts are on springs and sit under a hood with a brush that wipes the rover's pads. Rubber stops take the bump when it backs in.</p>
+  <div class="pics3">
+   <figure><div class="pic"><img src="img/station.webp" alt="3D render of the MVP rover parked under the steel charging station" loading="lazy"><span class="tag">Render</span></div><figcaption>The MVP parked in the station</figcaption></figure>
+   <figure><div class="pic"><img src="img/station-back.webp" alt="3D render of the back of the station with the solar panel, electronics box and battery box" loading="lazy"><span class="tag">Render</span></div><figcaption>The panel, electronics box and battery box</figcaption></figure>
+   <figure><div class="pic"><img src="img/station-docked.webp" alt="3D render close-up of four copper contacts pressing on the metal pads on the rover's bumper" loading="lazy"><span class="tag">Render</span></div><figcaption>Contacts pressing on the rover's pads, with the covers hidden</figcaption></figure>
+  </div>
+
+  <h3 style="margin-top:36px">Planned versions</h3>
+  <div class="vers">
+   <div class="ver"><h3>Basic</h3><p>Panel charges the rover directly, daytime only.</p><small>Lowest cost</small></div>
+   <div class="ver"><h3>Day and night</h3><p>Has its own battery, so it can charge after dark.</p><small>The first design, shown above</small></div>
+   <div class="ver"><h3>Barn dock</h3><p>Plugs into an outlet.</p><small>Shade, winter, rainy weeks</small></div>
+   <div class="ver"><h3>Hub</h3><p>Also has a node, a light and a weather sensor.</p><small>Middle of a big farm</small></div>
+  </div>
+
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3>Planned safety features</h3>
+    <ul class="bul">
+     <li>The contacts only carry a tiny test signal until a rover is parked and answers by radio</li>
+     <li>The rover's own pads have no power while it drives</li>
+     <li>24 volts, much lower than a wall outlet</li>
+     <li>Fuses and a red shutoff button</li>
+     <li>Won't charge the battery below freezing, because that damages it</li>
+     <li>The roof keeps rain and sun off the rover's body, but not its outstretched arm</li>
+    </ul>
+   </div>
+   <div class="box">
+    <h3>Why not put the panel on the rover?</h3>
+    <p style="margin:0">A panel small enough to fit would only add about 50 minutes of driving on a sunny day, and the arm would shade it. A station can carry a much bigger panel.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="story" class="band soil">
+ <div class="wrap">
+  <h2>The story so far</h2>
+  <p class="lede">I started AgRover in 2025 after seeing how hard farm work is on my father's farm in Mississippi. I built two prototypes with very little equipment or money, and I was a beginner when I started.</p>
+  <div class="sp">
+   <article>
+    <div class="pic"><img src="img/scrapproof1.webp" alt="Photo of ScrapProof 1, an RC truck chassis with a lit motor driver, an Arduino and loose wiring on a workbench" loading="lazy"><span class="tag">Photo</span></div>
+    <div class="b"><h3>ScrapProof #1</h3><div class="cost">$336.50</div><p class="mut" style="color:#e0d3bd">$136.50 for parts, the rest for a resin printer</p>
+     <p>Built right after Christmas 2025 from an RC truck, a Raspberry Pi camera and a claw I designed and printed. It learned to find a leaf, steer to it and close its claw on it, fully offline.</p>
+     <p style="margin:0">Then voltage sag destroyed the Pi and damaged the battery.</p></div>
+   </article>
+   <article>
+    <div class="pic"><img src="img/scrapproof2.webp" alt="Photo of ScrapProof 2, a black milk crate chassis with red and blue jar lid wheels, wiring and a battery" loading="lazy"><span class="tag">Photo</span></div>
+    <div class="b"><h3>ScrapProof #2</h3><div class="cost">$18</div><p class="mut" style="color:#e0d3bd">Almost all scrap and leftovers</p>
+     <p>Printer motors, six mayonnaise jar lids for wheels, the bottom of a milk crate for a chassis, and an old TV cord for wiring. It drove for a while, until the motors overloaded, because their voltage rating was unknown.</p>
+     <p style="margin:0">It also led to the plan for Concept 1: an ESP32 on the rover and the AI on a home server.</p></div>
+   </article>
+  </div>
+  <p class="quote">"The problem wasn't skill or resourcefulness. Salvaged parts with unknown specs can't replace rated components, a properly fabricated body, and a real PCB."</p>
+ </div>
+</section>
+
+<section id="roadmap" class="band">
+ <div class="wrap">
+  <h2>Roadmap</h2>
+  <div class="road">
+   <div class="done"><b>Done</b><p style="margin:0">ScrapProof #1 found a leaf and grabbed it. ScrapProof #2 drove.</p></div>
+   <div class="done"><b>Done</b><p style="margin:0">Designed the new rovers and circuit boards.</p></div>
+   <div class="now"><b>Now</b><p style="margin:0">Finishing the node and solar station designs, and raising money.</p></div>
+   <div><b>Next</b><p style="margin:0">Build and test the first MVP and two nodes.</p></div>
+   <div><b>Later</b><p style="margin:0">Field test on the family farm, then the Heavy-Duty.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="faq" class="band" style="background:#efe7d3">
+ <div class="wrap two">
+  <h2>Questions</h2>
+  <div>
+   <details><summary>Is it for sale?</summary><p>Not yet. Two early prototypes were built, and the new rovers are designed but not built.</p></details>
+   <details><summary>Does it need internet?</summary><p>It's designed to work without it.</p></details>
+   <details><summary>What if it loses signal?</summary><p>The plan is for it to stop safely and wait.</p></details>
+   <details><summary>Will it replace farm workers?</summary><p>It's meant to take over small, repetitive jobs, so people can do the work that needs a person.</p></details>
+   <details><summary>Can it work in the rain?</summary><p>The MVP is designed for splashes, not deep water. The Heavy-Duty has a sealed body.</p></details>
+   <details><summary>How much does it cost?</summary><p>About $4,880 for the MVP parts and $15,440 for the Heavy-Duty, for Concept 1. Those are estimates for building one.</p></details>
+   <details><summary>Why not put a solar panel on the rover?</summary><p>A panel small enough to fit would only add about 50 minutes of driving on a sunny day, and the arm would shade it.</p></details>
+  </div>
+ </div>
+</section>
+
+<section id="fund" class="band dark">
+ <div class="wrap fund">
+  <div>
+   <h2>Help fund it</h2>
+   <p class="lede">Two working prototypes so far, on $351 of my own money and $30 in Hack Club grants. The first proved the core loop: a camera finds a target, the rover drives to it, and a claw grabs it. The second showed how far scrap parts can go. Both failed because of salvaged, toy-grade parts.</p>
+   <p>Funding replaces those parts with engineered ones. The next build is the first MVP and two nodes, tested on my family's farm.</p>
+   <div class="mail"><code id="em">jacksoncole4476@gmail.com</code><button type="button" class="btn pri" id="copy">Copy email</button><a class="btn" href="mailto:jacksoncole4476@gmail.com">Write an email</a></div>
+   <p id="copied" class="mut" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+  <div>
+   <div class="big">$381</div><p class="mut">raised and spent so far</p>
+   <div class="big" style="color:var(--c);margin-top:18px">~$4,880</div><p class="mut">to build the first outdoor rover, the Concept 1 MVP</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:32px">
+ <div class="wrap">
+  <p>Pictures marked Render are 3D models, not photos. Anything not yet built is described as designed or planned, and numbers with ~ are estimates.</p>
+  <p style="margin:0">The designs were developed with AI assistance, together with my own work in KiCad and Fusion 360 and lessons from the earlier prototypes. &copy; 2026 AgRover</p>
+ </div>
+</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => cl((p - a) / (b - a));
+const ease = t => t < .5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',') + ')'; };
+
+/* progress bar rover */
+const fill = $('#fill'), mini = $('#mini');
+function prog() {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  const p = h > 0 ? scrollY / h : 0;
+  fill.style.width = (p * 100) + '%';
+  mini.style.left = (p * 100) + '%';
+}
+
+/* count up */
+const fmt = (v, d) => d ? v.toFixed(d) : Math.round(v).toLocaleString('en-US');
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  cio.unobserve(e.target);
+  const n = e.target, to = +n.dataset.to, d = +(n.dataset.d || 0), t0 = performance.now();
+  const step = now => { const t = cl((now - t0) / 1400); n.textContent = fmt(to * ease(t), d); if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}), { threshold: .6 });
+if (!RM) document.querySelectorAll('.cnt').forEach(n => { n.textContent = '0'; cio.observe(n); });
+
+/* spec bars */
+const specs = [
+  ['Weight', '~29 kg (64 lb)', 29, '~129 kg (284 lb)', 129],
+  ['Carries', '~10 kg (22 lb)', 10, '20 kg (44 lb)', 20],
+  ['Arm lifts', '~4-9 kg', 9, '15 kg (33 lb)', 15],
+  ['Speed', '~1.5 km/h', 1.5, '~4.3 km/h', 4.3],
+  ['Battery life', '~4-5 hours', 5, '~6 hours of light work', 6]
+];
+const spec = $('#spec');
+spec.innerHTML = specs.map(s => `<div class="row"><div class="l">${s[0]}</div><div class="bars"><div class="bar"><i data-w="${s[2] / s[4] * 70}"></i>${s[1]}</div><div class="bar h"><i data-w="70"></i>${s[3]}</div></div></div>`).join('');
+const bars = spec.querySelectorAll('i');
+const setBars = () => bars.forEach(i => i.style.setProperty('--w', i.dataset.w + '%'));
+if (RM) setBars(); else {
+  bars.forEach(i => i.style.setProperty('--w', '0%'));
+  const sio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setBars(); sio.disconnect(); } }, { threshold: .3 });
+  sio.observe(spec);
+}
+
+/* gallery */
+const pics = [
+  ['mvp-side', 'MVP from the side, arm reaching forward'],
+  ['claw', 'MVP three-finger claw, close up'],
+  ['c2-mvp', 'MVP from the front corner'],
+  ['hd-top', 'Heavy-Duty from above with the lid off'],
+  ['hd-front', 'Heavy-Duty from the front, outriggers down'],
+  ['hd-grip', 'Heavy-Duty claw gripping a post'],
+  ['chassis', 'Heavy-Duty hull with the lid off'],
+  ['pcb-mvp', 'MVP controller board, designed in KiCad'],
+  ['pcb-hd', 'Heavy-Duty controller board, 4 layers'],
+  ['station-dock', 'Charging station contacts and rubber stops'],
+  ['station-port', 'Charging port that bolts onto the rover\'s bumper'],
+  ['node-wiring', 'Node power and radio wiring diagram'],
+  ['station-wiring', 'Charging station wiring diagram']
+];
+const gal = $('#gal');
+gal.innerHTML = pics.map(p => `<figure><div class="pic"><img src="img/${p[0]}.webp" alt="${p[1]}" loading="lazy"><span class="tag">${/wiring/.test(p[0]) ? 'Diagram' : 'Render'}</span></div><figcaption>${p[1]}</figcaption></figure>`).join('');
+const gstep = d => { const f = gal.querySelector('figure'); gal.scrollBy({ left: d * (f.offsetWidth + 16), behavior: RM ? 'auto' : 'smooth' }); };
+$('#gp').onclick = () => gstep(-1); $('#gn').onclick = () => gstep(1);
+gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { gstep(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { gstep(-1); e.preventDefault(); } });
+gal.querySelectorAll('.pic').forEach(p => p.style.background = '#e7eaee');
+gal.querySelectorAll('img').forEach(i => { if (/pcb|wiring/.test(i.src)) i.style.objectFit = 'contain'; });
+
+/* ===== day scene ===== */
+const scene = $('#scene');
+const stars = $('#stars');
+for (let i = 0; i < 70; i++) el('circle', { cx: (i * 397) % 1600, cy: (i * 151) % 440, r: i % 5 ? 1.6 : 2.6 }, stars);
+const postX = [560, 820, 1080, 1300];
+const posts = $('#posts'), leds = $('#leds');
+const ledEls = postX.map(x => {
+  el('rect', { x: x - 5, y: 530, width: 10, height: 76, fill: '#7a5a3f' }, posts);
+  el('rect', { x: x - 5, y: 530, width: 3, height: 76, fill: '#9b7652' }, posts);
+  el('rect', { x: x - 13, y: 546, width: 26, height: 30, rx: 3, fill: '#ece9e1' }, posts);
+  el('path', { d: `M${x - 16} 540 L${x + 16} 534 L${x + 16} 530 L${x - 16} 536Z`, fill: '#2f4f86' }, posts);
+  el('rect', { x: x - 2, y: 576, width: 3, height: 16, fill: '#333' }, posts);
+  return el('circle', { cx: x, cy: 561, r: 5, fill: '#F2B233', opacity: .25 }, leds);
+});
+const hopPts = [[252, 466], ...postX.map(x => [x, 561]), [1441, 550]];
+const rover = $('#rover'), a1 = $('#a1'), a2 = $('#a2'), f1 = $('#f1'), f2 = $('#f2'), claw = $('#claw'), stick = $('#stick');
+const wl = $('#wl'), wr = $('#wr');
+const L1 = 90, L2 = 106, BX = 40, BY = -96;
+// IK for reaching the stick at local (150,-6)
+function ik(tx, ty) {
+  const dx = tx - BX, dy = ty - BY, d = Math.hypot(dx, dy);
+  const c2 = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+  const q2 = Math.acos(cl(c2, -1, 1));
+  const q1 = Math.atan2(dy, dx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+  return [q1 * 180 / Math.PI, q2 * 180 / Math.PI];
+}
+const REST = [-55, 110], REACH = ik(150, -10);
+const fk = (q1, q2) => { const r1 = q1 * Math.PI / 180, r2 = (q1 + q2) * Math.PI / 180; return [BX + L1 * Math.cos(r1) + L2 * Math.cos(r2), BY + L1 * Math.sin(r1) + L2 * Math.sin(r2), q1 + q2]; };
+const GROUND = 640, STICKX = 900, RX0 = 260, RX1 = STICKX - 150, RXD = 430, PILE = [560, 622];
+const skyK = [[0, '#f7c98b', '#fbe3b8'], [.16, '#8fc3e0', '#d6ecf2'], [.4, '#6fb3e0', '#cfe8f5'], [.62, '#e9a85c', '#f6d39a'], [.74, '#3b3a6b', '#c27a5a'], [.84, '#0e1a2b', '#1f3350'], [1, '#0e1a2b', '#1f3350']];
+const sk1 = $('#sk1'), sk2 = $('#sk2'), sun = $('#sun'), moon = $('#moon'), night = $('#night');
+const flash = $('#flash'), chg = $('#chg'), chgf = $('#chgf'), wire = $('#wire'), bubble = $('#bubble'), screen = $('#screen'), winl = $('#winl');
+const hop = $('#hop'), hopg = $('#hopg'), clock = $('#clock'), batt = $('#batt'), cap = $('#cap');
+const stepEls = [...document.querySelectorAll('#steps div')];
+const caps = [
+  ['Patrol', 'The rover drives the farm and takes pictures.'],
+  ['Pass it on', 'Small solar nodes on fence posts carry them to the house.'],
+  ['Think', 'A home computer runs the AI and picks the next job.'],
+  ['Work', 'The rover does it, like picking up a stick.'],
+  ['Recharge', 'It parks under a solar station and fills up.'],
+  ['Night', 'The nodes sleep, and wake only to pass a message along.']
+];
+let lastCap = -1;
+function showHop(t, lit) {
+  // t 0..1 along hopPts
+  const n = hopPts.length - 1, f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+  const [x0, y0] = hopPts[i], [x1, y1] = hopPts[i + 1];
+  const x = lerp(x0, x1, u), y = lerp(y0, y1, u) - Math.sin(u * Math.PI) * 60;
+  hop.setAttribute('cx', x); hop.setAttribute('cy', y); hopg.setAttribute('cx', x); hopg.setAttribute('cy', y);
+  ledEls.forEach((l, k) => { const near = Math.abs(f - (k + 1)) < .45; l.setAttribute('opacity', near ? 1 : lit); l.setAttribute('r', near ? 8 : 5); });
+  return x;
+}
+function draw(p) {
+  // sky
+  let k = 0; while (k < skyK.length - 2 && p > skyK[k + 1][0]) k++;
+  const t = seg(p, skyK[k][0], skyK[k + 1][0]);
+  sk1.setAttribute('stop-color', mix(skyK[k][1], skyK[k + 1][1], t));
+  sk2.setAttribute('stop-color', mix(skyK[k][2], skyK[k + 1][2], t));
+  const st = seg(p, 0, .76);
+  sun.setAttribute('transform', `translate(${lerp(120, 1480, st)} ${700 - 560 * Math.sin(st * Math.PI)})`);
+  sun.setAttribute('opacity', p < .76 ? 1 : 0);
+  const nt = seg(p, .72, .86);
+  night.setAttribute('opacity', nt * .55);
+  stars.setAttribute('opacity', nt);
+  moon.setAttribute('opacity', nt); moon.setAttribute('transform', `translate(${lerp(300, 520, seg(p, .76, 1))} ${lerp(260, 150, seg(p, .76, 1))})`);
+  winl.setAttribute('opacity', nt * .9);
+  // clock + battery
+  const mins = 360 + p * 960, h = Math.floor(mins / 60), m = Math.floor(mins % 60 / 15) * 15;
+  clock.textContent = `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  let b = p < .64 ? lerp(90, 28, p / .64) : lerp(28, 100, seg(p, .66, .76));
+  batt.textContent = Math.round(b) + '%';
+  batt.style.color = b < 35 ? '#ff8a7a' : '';
+  // rover x
+  let x;
+  if (p < .18) x = lerp(RX0, RX1, ease(seg(p, .02, .18)));
+  else if (p < .47) x = RX1;
+  else if (p < .56) x = lerp(RX1, RXD, ease(seg(p, .47, .56)));
+  else if (p < .59) x = RXD;
+  else x = lerp(RXD, RX0, ease(seg(p, .59, .65)));
+  rover.setAttribute('transform', `translate(${x} ${GROUND})`);
+  const rot = (x - RX0) * 1.6;
+  wl.setAttribute('transform', `translate(-52 -30) rotate(${rot})`); wr.setAttribute('transform', `translate(52 -30) rotate(${rot})`);
+  // camera flash on patrol
+  const fl = p < .18 ? Math.max(0, Math.sin(p * 160)) : 0;
+  flash.setAttribute('opacity', fl * .9); flash.setAttribute('r', 6 + fl * 10);
+  // arm
+  let q = REST, open = 24;
+  if (p >= .32 && p < .38) q = REST.map((v, i) => lerp(v, REACH[i], ease(seg(p, .32, .38))));
+  else if (p >= .38 && p < .41) { q = REACH; open = lerp(24, 4, seg(p, .38, .41)); }
+  else if (p >= .41 && p < .47) { q = REACH.map((v, i) => lerp(v, REST[i], ease(seg(p, .41, .47)))); open = 4; }
+  else if (p >= .47 && p < .56) open = 4;
+  else if (p >= .56 && p < .59) open = lerp(4, 24, seg(p, .56, .58));
+  if (p >= .38 && p < .41) q = REACH;
+  a1.setAttribute('transform', `translate(${BX} ${BY}) rotate(${q[0]})`);
+  a2.setAttribute('transform', `translate(90 0) rotate(${q[1]})`);
+  f1.setAttribute('transform', `rotate(${-open + 10} 6 -6)`); f2.setAttribute('transform', `rotate(${open - 10} 6 6)`);
+  // stick
+  let sx, sy, sa;
+  if (p < .38) { const [lx, ly, a] = fk(...REACH); sx = RX1 + lx; sy = GROUND + ly; sa = a; }
+  else if (p < .56) { const [lx, ly, a] = fk(...q); sx = x + lx; sy = GROUND + ly; sa = a; }
+  else { const [lx, ly, a] = fk(...REST); const u = ease(seg(p, .56, .6)); sx = lerp(RXD + lx, PILE[0], u); sy = lerp(GROUND + ly, PILE[1], u); sa = lerp(a, 100, u); }
+  stick.setAttribute('transform', `translate(${sx} ${sy}) rotate(${sa})`);
+  // think
+  const th = seg(p, .25, .29) * (1 - seg(p, .33, .36));
+  bubble.setAttribute('opacity', th); screen.setAttribute('opacity', th);
+  // charging
+  const ch = seg(p, .65, .67);
+  chg.setAttribute('opacity', p > .65 && p < .8 ? ch : 0);
+  chgf.setAttribute('width', 44 * seg(p, .66, .76));
+  chgf.setAttribute('fill', mix('#d64534', '#2f9e44', seg(p, .66, .76)));
+  wire.setAttribute('stroke-dashoffset', 170 * (1 - seg(p, .65, .69)));
+  wire.setAttribute('opacity', p > .64 && p < .78 ? 1 : 0);
+  // relay hops
+  let ci, fx = x;
+  if (p >= .18 && p < .25) { hop.setAttribute('opacity', 1); hopg.setAttribute('opacity', .8); hopPts[0] = [x - 8, GROUND - 174]; fx = showHop(seg(p, .18, .25), .25); }
+  else if (p >= .84 && p < .98) { hop.setAttribute('opacity', 1); hopg.setAttribute('opacity', .8); hopPts[0] = [RX0 - 8, GROUND - 174]; fx = showHop(seg(p, .84, .98), .45); }
+  else { hop.setAttribute('opacity', 0); hopg.setAttribute('opacity', 0); ledEls.forEach(l => { l.setAttribute('opacity', p > .76 ? .45 : .25); l.setAttribute('r', 5); }); }
+  if (p >= .25 && p < .30) fx = 1460;
+  else if (p >= .30 && p < .34) fx = lerp(1460, x, ease(seg(p, .30, .34)));
+  else if (p >= .98) fx = 1441;
+  cam(fx);
+  // captions
+  ci = p < .18 ? 0 : p < .25 ? 1 : p < .32 ? 2 : p < .62 ? 3 : p < .78 ? 4 : 5;
+  if (ci !== lastCap) {
+    lastCap = ci;
+    cap.innerHTML = `<b>${caps[ci][0]}</b>${caps[ci][1]}`;
+    stepEls.forEach((s, i) => s.classList.toggle('on', i === ci));
+    if (ci < 5) { const se = stepEls[ci], sb = se.parentNode; if (sb.scrollWidth > sb.clientWidth) sb.scrollLeft = se.offsetLeft - (sb.clientWidth - se.offsetWidth) / 2; }
+  }
+}
+const day = $('#day');
+function dayP() { const r = day.getBoundingClientRect(); return cl(-r.top / (r.height - innerHeight)); }
+let SA = 1.78;
+function sizeScene() { const r = scene.getBoundingClientRect(); if (r.height > 0) SA = r.width / r.height; }
+function cam(fx) { const vw = cl(900 * SA, 760, 1600), vh = vw / SA, x0 = cl(fx - vw / 2, 0, 1600 - vw); scene.setAttribute('viewBox', `${x0} ${900 - vh} ${vw} ${vh}`); }
+sizeScene();
+if (RM) { draw(.42); stepEls.forEach(s => s.classList.add('on')); }
+else draw(dayP());
+
+/* ===== relay map ===== */
+const map = $('#map'), reach = $('#reach'), msg = $('#mapmsg');
+const W = 800, H = 420, ROV = [70, 70], HOUSE = [730, 350];
+let nodes = [[164, 100], [259, 160], [353, 185], [447, 240], [541, 262], [636, 318]];
+let path = null, hopT = 0, mapRaf = 0;
+map.innerHTML = `<rect width="800" height="420" fill="#4f7d43"/>
+ <g stroke="#5f8f50" stroke-width="10" opacity=".6">${[60, 130, 200, 270, 340].map(y => `<path d="M0 ${y} Q400 ${y + 30} 800 ${y}"/>`).join('')}</g>
+ <path d="M20 400 L780 400 M20 20 L20 400" stroke="#7a5a3f" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>
+ <g id="rg"></g><g id="lk"></g><g id="nd"></g>
+ <g transform="translate(730 350)"><rect x="-30" y="-24" width="60" height="44" fill="#F6F1E4"/><path d="M-38 -22 L0 -52 L38 -22Z" fill="#8a3b2a"/><rect x="-18" y="-12" width="14" height="12" fill="#F2B233"/><text y="44" text-anchor="middle" fill="#F6F1E4" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="17">House</text></g>
+ <g transform="translate(70 70)"><rect x="-22" y="-12" width="44" height="18" rx="4" fill="#c9ccc8"/><circle cx="-12" cy="10" r="8" fill="#222"/><circle cx="12" cy="10" r="8" fill="#222"/><path d="M12 -12 L22 -26 L30 -22" stroke="#e0b43a" stroke-width="4" fill="none"/><text y="-30" text-anchor="middle" fill="#F6F1E4" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="17">Rover</text></g>
+ <circle id="mhop" r="8" fill="#F2B233" opacity="0"/>`;
+const rg = map.querySelector('#rg'), lk = map.querySelector('#lk'), nd = map.querySelector('#nd'), mhop = map.querySelector('#mhop');
+function solve() {
+  const R = +reach.value, pts = [ROV, ...nodes, HOUSE], n = pts.length;
+  const prev = Array(n).fill(-1), seen = Array(n).fill(false); seen[0] = true; const qq = [0];
+  while (qq.length) { const i = qq.shift(); for (let j = 0; j < n; j++) if (!seen[j] && Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]) <= R) { seen[j] = true; prev[j] = i; qq.push(j); } }
+  if (!seen[n - 1]) return null;
+  const out = []; for (let j = n - 1; j !== -1; j = prev[j]) out.unshift(j);
+  return out.map(i => pts[i]);
+}
+function drawMap() {
+  const R = +reach.value, pts = [ROV, ...nodes, HOUSE];
+  rg.innerHTML = nodes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${R}" fill="#F2B233" opacity=".08" stroke="#F2B233" stroke-opacity=".35" stroke-dasharray="4 6"/>`).join('');
+  let l = '';
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]) <= R) l += `<path d="M${pts[i][0]} ${pts[i][1]} L${pts[j][0]} ${pts[j][1]}" stroke="#F6F1E4" stroke-opacity=".35" stroke-width="2"/>`;
+  path = solve();
+  if (path) l += `<path d="M${path.map(p => p.join(' ')).join(' L')}" stroke="#F2B233" stroke-width="4" fill="none"/>`;
+  lk.innerHTML = l;
+  nd.innerHTML = nodes.map(([x, y], i) => `<g data-i="${i}" style="cursor:pointer"><rect x="${x - 4}" y="${y - 6}" width="8" height="30" fill="#7a5a3f"/><rect x="${x - 11}" y="${y - 12}" width="22" height="22" rx="3" fill="#ece9e1"/><circle class="led" cx="${x}" cy="${y - 1}" r="5" fill="#F2B233" opacity=".35"/></g>`).join('');
+  msg.textContent = path ? `Connected in ${path.length - 1} hops.` : nodes.length ? 'Not connected yet. Add a node to close the gap.' : 'Tap the field to place your first node.';
+  hopT = 0;
+  if (RM && path) nd.querySelectorAll('.led').forEach(c => c.setAttribute('opacity', 1));
+}
+function mapLoop(now) {
+  mapRaf = requestAnimationFrame(mapLoop);
+  if (!path) { mhop.setAttribute('opacity', 0); return; }
+  hopT = (hopT + .012) % (path.length - 1 + 1.2);
+  const i = Math.floor(hopT), u = hopT - i;
+  const leds = nd.querySelectorAll('.led');
+  if (i >= path.length - 1) { mhop.setAttribute('opacity', 0); leds.forEach(c => c.setAttribute('opacity', .35)); return; }
+  const [x0, y0] = path[i], [x1, y1] = path[i + 1];
+  mhop.setAttribute('opacity', 1); mhop.setAttribute('cx', lerp(x0, x1, u)); mhop.setAttribute('cy', lerp(y0, y1, u) - Math.sin(u * Math.PI) * 26);
+  const cur = path[Math.round(hopT)];
+  leds.forEach((c, k) => { const [nx, ny] = nodes[k]; c.setAttribute('opacity', cur && cur[0] === nx && cur[1] === ny + 0 ? 1 : .35); });
+}
+function svgPt(e) { const pt = map.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(map.getScreenCTM().inverse()); }
+map.addEventListener('click', e => {
+  const g = e.target.closest('g[data-i]');
+  if (g) nodes.splice(+g.dataset.i, 1);
+  else { const p = svgPt(e); if (nodes.length < 14) nodes.push([Math.round(cl(p.x, 20, W - 20)), Math.round(cl(p.y, 20, H - 30))]); }
+  drawMap();
+});
+reach.addEventListener('input', drawMap);
+$('#clr').onclick = () => { nodes = []; drawMap(); };
+drawMap();
+const mio = new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !mapRaf && !RM) mapRaf = requestAnimationFrame(mapLoop); if (!v && mapRaf) { cancelAnimationFrame(mapRaf); mapRaf = 0; } });
+mio.observe(map);
+
+/* ===== docking ===== */
+const dock = $('#dock');
+dock.innerHTML = `<defs><linearGradient id="pv2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4f86"/><stop offset="1" stop-color="#16294d"/></linearGradient></defs>
+ <rect y="300" width="800" height="100" fill="#6b8f4e"/><rect y="300" width="800" height="8" fill="#5B4332" opacity=".5"/>
+ <rect x="80" y="304" width="360" height="6" fill="#9aa09a"/><rect x="80" y="320" width="360" height="6" fill="#9aa09a" opacity=".7"/>
+ <rect x="96" y="90" width="12" height="214" fill="#c7c9c3"/><rect x="420" y="110" width="12" height="194" fill="#c7c9c3"/>
+ <path d="M70 92 L460 116 L460 128 L70 104Z" fill="#9aa09a"/><path d="M70 74 L460 98 L460 116 L70 92Z" fill="url(#pv2)"/>
+ <path d="M168 80 V98 M266 86 V104 M364 92 V110" stroke="#6d8fc7" stroke-width="2"/>
+ <text x="265" y="62" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="20" fill="#1F3D2B">200 W panel roof</text>
+ <rect x="80" y="226" width="30" height="44" rx="4" fill="#5B4332"/><rect id="dc" x="110" y="240" width="10" height="16" fill="#c9a227"/>
+ <path id="dw" d="M102 100 V248" stroke="#F2B233" stroke-width="5" fill="none" stroke-dasharray="150" stroke-dashoffset="150" stroke-linecap="round"/>
+ <circle id="dspark" r="9" fill="#fff8d6" opacity="0"/>
+ <text id="dmsg" x="265" y="360" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="20" fill="#F6F1E4"></text>
+ <g id="drov"><ellipse cx="0" cy="2" rx="96" ry="8" fill="#000" opacity=".2"/>
+  <rect x="-84" y="-92" width="168" height="52" rx="8" fill="#c9ccc8"/><rect x="-84" y="-92" width="168" height="10" rx="5" fill="#e6e8e4"/>
+  <rect x="-90" y="-62" width="8" height="18" rx="2" fill="#c9a227"/>
+  <rect x="-72" y="-124" width="64" height="32" rx="4" fill="#3b56a6"/><rect x="-2" y="-118" width="28" height="26" rx="3" fill="#ece9e1"/>
+  <path d="M40 -96 L72 -150 L118 -118" stroke="#d7d9d4" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M118 -118 L134 -126 M118 -118 L132 -106" stroke="#e0b43a" stroke-width="5" stroke-linecap="round"/>
+  <g id="dwl" transform="translate(-52 -30)"><circle r="30" fill="#1d1d1d"/><circle r="17" fill="#d8d8d2"/><path d="M0 -17 V17 M-17 0 H17" stroke="#9a9a94" stroke-width="4"/></g>
+  <g id="dwr" transform="translate(52 -30)"><circle r="30" fill="#1d1d1d"/><circle r="17" fill="#d8d8d2"/><path d="M0 -17 V17 M-17 0 H17" stroke="#9a9a94" stroke-width="4"/></g>
+ </g>
+ <g transform="translate(600 40)"><rect width="150" height="56" rx="10" fill="#fff" stroke="#1F3D2B" stroke-width="4"/><rect x="150" y="16" width="10" height="24" rx="2" fill="#1F3D2B"/><rect id="dbf" x="8" y="8" width="0" height="40" rx="5" fill="#d64534"/><text id="dbt" x="75" y="38" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="22" fill="#1F3D2B">20%</text></g>`;
+const drov = dock.querySelector('#drov'), dwl = dock.querySelector('#dwl'), dwr = dock.querySelector('#dwr'), dw = dock.querySelector('#dw');
+const dspark = dock.querySelector('#dspark'), dbf = dock.querySelector('#dbf'), dbt = dock.querySelector('#dbt'), dmsg = dock.querySelector('#dmsg'), dc = dock.querySelector('#dc');
+const dkLis = [...document.querySelectorAll('#dk li')];
+const DX0 = 900, DX1 = 212, DUR = 9000;
+function dockDraw(t) {
+  const x = lerp(DX0, DX1, ease(seg(t, .04, .42)));
+  drov.setAttribute('transform', `translate(${x} 300)`);
+  const r = (x - DX1) * 1.6; dwl.setAttribute('transform', `translate(-52 -30) rotate(${r})`); dwr.setAttribute('transform', `translate(52 -30) rotate(${r})`);
+  const touch = seg(t, .42, .45);
+  dc.setAttribute('fill', touch > 0 ? '#ffe27a' : '#c9a227');
+  const w = seg(t, .5, .6);
+  dw.setAttribute('stroke-dashoffset', 150 * (1 - w));
+  const sp = t > .5 && t < .62; dspark.setAttribute('opacity', sp ? 1 : 0);
+  if (sp) { dspark.setAttribute('cx', 102); dspark.setAttribute('cy', lerp(100, 248, w)); }
+  const b = seg(t, .6, .95), pct = Math.round(lerp(20, 100, b));
+  dbf.setAttribute('width', 134 * pct / 100); dbf.setAttribute('fill', mix('#d64534', '#2f9e44', b)); dbt.textContent = pct + '%';
+  const s = t < .2 ? 0 : t < .34 ? 1 : t < .45 ? 2 : t < .6 ? 3 : 4;
+  dmsg.textContent = ['Battery low, heading to the station', 'Steel guides line up the wheels', 'Backing up to the contacts', 'Checking it’s a rover, power on', t >= .95 ? 'Full. Back to work.' : 'Charging, about 5 hours'][s];
+  dkLis.forEach((li, i) => li.classList.toggle('on', i === s));
+}
+let dt0 = 0, draf = 0;
+function dockRun() { cancelAnimationFrame(draf); dt0 = performance.now(); const f = now => { const t = cl((now - dt0) / DUR); dockDraw(t); if (t < 1) draf = requestAnimationFrame(f); }; draf = requestAnimationFrame(f); }
+if (RM) dockDraw(1); else {
+  dockDraw(0);
+  const dio = new IntersectionObserver(es => { if (es[0].isIntersecting) { dockRun(); dio.disconnect(); } }, { threshold: .5 });
+  dio.observe(dock);
+}
+$('#replay').onclick = () => RM ? dockDraw(1) : dockRun();
+
+/* copy email */
+$('#copy').onclick = () => {
+  const t = $('#em').textContent, out = $('#copied');
+  navigator.clipboard.writeText(t).then(() => out.textContent = 'Email copied.').catch(() => out.textContent = 'Copy did not work here. Select the address above instead.');
+};
+
+/* scroll loop */
+let ticking = false;
+function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; prog(); if (!RM) draw(dayP()); }); }
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { sizeScene(); if (RM) draw(.42); onScroll(); });
+prog();
+}
+</script>
+</body>
+</html>

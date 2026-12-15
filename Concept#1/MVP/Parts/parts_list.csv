@@ -1,0 +1,20 @@
+﻿Group,Part,Qty,Total USD,Price from
+Drive,NFP-GW4058-3162-EN 24 V 212:1 gearmotor,4,130.00,store listing
+Drive,10 in wheel (2-pack),2,99.96,store listing
+Drive,Pololu 2693 8 mm hub (2-pack; 4 wheels + 1 arm base),3,44.85,store listing
+Frame,"2040 extrusion cut to length: 2x 600 mm, 4x 360 mm",1,40.00,estimate
+Frame,"2020 extrusion cut to length: 2x 360 mm, 2x 30 mm, 2x 34 mm",1,12.00,estimate
+Frame,"Corner brackets (6 for frame + 4 battery stops), T-nuts, bolts",1,28.00,estimate
+Power,Bioenno 24 V 20 Ah battery + charger,1,389.99,store listing
+Power,ATO 24 V contactor,1,114.36,store listing
+Power,"E-stop, fuse + holder, power leads, 2 cam straps",1,32.00,estimate
+Electronics,Cytron MDD10A motor driver,3,65.07,store listing
+Electronics,"XIAO ESP32S3 Sense, long camera flex, antenna",1,31.00,estimate
+Electronics,"IP65 box 250x200x100, glands, wire, connectors",1,63.00,estimate
+Arm,"PA-01-POT 24 V 169 lb actuator: one 4 in, one 6 in",2,295.98,store listing
+Arm,"Base motor, same 5840 gearbox, slow ratio",1,25.50,store listing
+Arm,6 in square lazy-susan bearing,1,8.00,store listing
+Arm,"Standoffs (3x M5x45, 2x M5x50), M10/M6 bolts, bushings, spacers, base pot",1,45.00,estimate
+Claw,37 mm gearmotor 24 V 30 rpm,1,17.90,store listing
+Claw,"T8 screw + flange nut, 6-8 mm coupler, thrust bearing, bolts, pads, pot",1,32.00,estimate
+Camera,2 servos + pan/tilt bracket,1,18.00,estimate

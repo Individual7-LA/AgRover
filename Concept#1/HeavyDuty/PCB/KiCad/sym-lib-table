@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "AgRover")(type "KiCad")(uri "${KIPRJMOD}/AgRover.kicad_sym")(options "")(descr "AgRover project symbols"))
+)

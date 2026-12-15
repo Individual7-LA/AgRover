@@ -1,0 +1,14 @@
+File,Quantity,PCBWay page,Material,Thickness,Size mm,Notes
+01_motor_bracket_5_mm_5052_QTY4.step,4,Sheet Metal Fabrication,Aluminium 5052,5 mm,84 x 5 x 60,
+02_wheel_drive_disc_3_mm_5052_QTY4.step,4,Sheet Metal Fabrication,Aluminium 5052,3 mm,104 x 3 x 104,
+03_turntable_plate_5_mm_5052_QTY1.step,1,Sheet Metal Fabrication,Aluminium 5052,5 mm,152 x 152 x 5,
+04_tower_side_4_mm_5052_one_bend_QTY2.step,2,Sheet Metal Fabrication,Aluminium 5052,4 mm,110 x 39.5 x 209,"1 bend, 90 deg; both copies identical"
+05_upper_arm_plate_3_mm_5052_QTY2.step,2,Sheet Metal Fabrication,Aluminium 5052,3 mm,419 x 3 x 140,
+06_forearm_plate_3_mm_5052_QTY2.step,2,Sheet Metal Fabrication,Aluminium 5052,3 mm,407 x 3 x 71,
+07_claw_body_printed_QTY1.step,1,3D Printing,Nylon PA12 (MJF),,84.5 x 103.6 x 89.7,
+08_claw_finger_printed_QTY3.step,3,3D Printing,Nylon PA12 (MJF),,142.7 x 20 x 33.6,
+09_claw_spider_printed_QTY1.step,1,3D Printing,Nylon PA12 (MJF),,12 x 53.5 x 46.4,
+10_claw_link_printed_QTY3.step,3,3D Printing,Nylon PA12 (MJF),,44.9 x 6 x 51.1,
+11_camera_housing_printed_QTY1.step,1,3D Printing,Nylon PA12 (MJF),,32 x 32 x 28,
+12_camera_rear_cover_printed_QTY1.step,1,3D Printing,Nylon PA12 (MJF),,3 x 32 x 28,
+13_deck_6_mm_HDPE_QTY1.step,1,CNC Machining,"HDPE (PE), 6 mm",,600 x 400 x 6,
